@@ -41,7 +41,7 @@ sprint_7_project/
 bash
 Copy
 Download
-git clone https://github.com/ваш-репозиторий/sprint_7_project.git
+git clone https://github.com/tmbrus/qa_python_Sprint_7
 cd sprint_7_project
 2.	Установить зависимости
 bash
