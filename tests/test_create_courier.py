@@ -1,66 +1,32 @@
 import pytest
-import requests
 import allure
-from data.urls import Urls
 from data.courier_data import CourierData
+from api.courier_api import CourierAPI
 
 @allure.feature("Создание курьера")
 class TestCreateCourier:
     @allure.title("Успешное создание курьера")
     def test_create_courier_success(self):
-        courier_data = CourierData.generate_unique_login_password()
-        payload = {
-            "login": courier_data[0],
-            "password": courier_data[1],
-            "firstName": courier_data[2]
-        }
-
-        response = requests.post(Urls.CREATE_COURIER, json=payload)
-        assert response.status_code == 201, f"Фактический статус код: {response.status_code}, ответ: {response.text}"
-        assert response.json() == {"ok": True}
-
-        # Удаление созданного курьера
-        login_response = requests.post(Urls.LOGIN_COURIER, json={
-            "login": courier_data[0],
-            "password": courier_data[1]
-        })
-        courier_id = login_response.json().get("id")
-        if courier_id:
-            requests.delete(f"{Urls.DELETE_COURIER}{courier_id}")
+        login, password, first_name = CourierData.generate_unique_login_password()
+        response = CourierAPI.create_courier(login, password, first_name)
+        assert response.status_code == 201
+        assert response.json() == CourierData.get_response_messages()["created_success"]
 
     @allure.title("Создание дубликата курьера")
-    def test_create_duplicate_courier_fails(self):
-        courier_data = CourierData.generate_unique_login_password()
-        payload = {
-            "login": courier_data[0],
-            "password": courier_data[1],
-            "firstName": courier_data[2]
-        }
-
-        # Первое создание - должно быть успешным
-        create_response = requests.post(Urls.CREATE_COURIER, json=payload)
-        assert create_response.status_code == 201
-
-        # Второе создание - должно вернуть ошибку
-        response = requests.post(Urls.CREATE_COURIER, json=payload)
+    def test_create_duplicate_courier_fails(self, registered_courier):
+        login, password, first_name = registered_courier
+        response = CourierAPI.create_courier(login, password, first_name)
+        messages = CourierData.get_response_messages()
         assert response.status_code == 409
-        assert response.json()["message"] == "Этот логин уже используется. Попробуйте другой."
-
-        # Удаление созданного курьера
-        login_response = requests.post(Urls.LOGIN_COURIER, json={
-            "login": courier_data[0],
-            "password": courier_data[1]
-        })
-        courier_id = login_response.json().get("id")
-        if courier_id:
-            requests.delete(f"{Urls.DELETE_COURIER}{courier_id}")
+        assert response.json()["message"] == messages["duplicate_login"]
 
     @allure.title("Создание курьера без обязательных полей")
-    @pytest.mark.parametrize("missing_field,expected_status",
-                             [("login", 400),
-                              ("password", 400),
-                              ("firstName", 201)])
-    def test_create_courier_missing_field_fails(self, missing_field, expected_status):
+    @pytest.mark.parametrize("missing_field,expected_status,expected_response", [
+        ("login", 400, {"code": 400, "message": CourierData.get_response_messages()["missing_field"]}),
+        ("password", 400, {"code": 400, "message": CourierData.get_response_messages()["missing_field"]}),
+        ("firstName", 201, {"ok": True})
+    ])
+    def test_create_courier_missing_field(self, missing_field, expected_status, expected_response):
         courier_data = CourierData.generate_unique_login_password()
         payload = {
             "login": courier_data[0],
@@ -69,16 +35,15 @@ class TestCreateCourier:
         }
         del payload[missing_field]
 
-        response = requests.post(Urls.CREATE_COURIER, json=payload)
-        assert response.status_code == expected_status, f"Фактический статус код: {response.status_code}, ответ: {response.text}"
+        login = payload.get("login")
+        password = payload.get("password")
+        first_name = payload.get("firstName")
 
-        # Удаление созданного курьера, если он был создан
-        if response.status_code == 201:
-            login_response = requests.post(Urls.LOGIN_COURIER, json={
-                "login": courier_data[0],
-                "password": courier_data[1]
-            })
-            if login_response.status_code == 200:
-                courier_id = login_response.json().get("id")
-                if courier_id:
-                    requests.delete(f"{Urls.DELETE_COURIER}{courier_id}")
+        response = CourierAPI.create_courier(
+            login=login,
+            password=password,
+            first_name=first_name
+        )
+
+        assert response.status_code == expected_status
+        assert response.json() == expected_response

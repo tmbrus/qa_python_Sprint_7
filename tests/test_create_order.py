@@ -1,9 +1,7 @@
-import pytest
-import requests
 import allure
-from data.urls import Urls
+import pytest
 from data.order_data import OrderData
-
+from api.order_api import OrderAPI  # Заменяем прямой импорт requests
 
 @allure.feature("Создание заказа")
 class TestCreateOrder:
@@ -11,7 +9,7 @@ class TestCreateOrder:
     @pytest.mark.parametrize("color", ["BLACK", "GREY", ["BLACK", "GREY"], None])
     def test_create_order_with_colors(self, color):
         payload = OrderData.get_order_payload(color)
-        response = requests.post(Urls.CREATE_ORDER, json=payload)
+        response = OrderAPI.create_order(payload)
 
         assert response.status_code == 201
         assert "track" in response.json()

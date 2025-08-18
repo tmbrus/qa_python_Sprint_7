@@ -1,8 +1,6 @@
 import allure
 import pytest
-import requests
-from data.urls import Urls
-
+from api.order_api import OrderAPI
 
 @allure.feature("Получение списка заказов")
 class TestGetListOfOrders:
@@ -10,7 +8,7 @@ class TestGetListOfOrders:
     @allure.story("Позитивный сценарий")
     def test_get_orders_list_returns_list(self):
         with allure.step("Отправка запроса на получение списка заказов"):
-            response = requests.get(Urls.GET_ORDERS_LIST)
+            response = OrderAPI.get_orders_list()
 
         with allure.step("Проверка ответа"):
             assert response.status_code == 200
@@ -24,7 +22,6 @@ class TestGetListOfOrders:
             assert isinstance(response_json["orders"], list)
             assert len(response_json["orders"]) > 0
 
-            # Проверка структуры первого заказа
             if len(response_json["orders"]) > 0:
                 first_order = response_json["orders"][0]
                 assert "id" in first_order
@@ -36,8 +33,7 @@ class TestGetListOfOrders:
     @pytest.mark.parametrize("limit", [1, 5, 10])
     def test_get_orders_list_with_limit(self, limit):
         with allure.step(f"Отправка запроса с лимитом {limit}"):
-            params = {"limit": limit}
-            response = requests.get(Urls.GET_ORDERS_LIST, params=params)
+            response = OrderAPI.get_orders_list(limit=limit)
 
         with allure.step("Проверка ответа"):
             assert response.status_code == 200
