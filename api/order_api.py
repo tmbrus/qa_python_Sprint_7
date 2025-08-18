@@ -16,4 +16,3 @@ class OrderAPI:
         if limit is not None:
             params["limit"] = limit
         return requests.get(Urls.GET_ORDERS_LIST, params=params)
-

@@ -2,7 +2,6 @@ import pytest
 import allure
 import random
 import time
-from data.urls import Urls
 from data.courier_data import CourierData
 from api.courier_api import CourierAPI
 
@@ -42,6 +41,19 @@ def registered_courier_with_id(registered_courier):
             time.sleep(1)
 
         pytest.fail("Не удалось получить ID курьера после 3 попыток")
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

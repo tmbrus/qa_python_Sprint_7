@@ -24,18 +24,25 @@ sprint_7_project/
 ├── requirements.txt
 ├── README.md
 │
+├── api/                  # API-клиенты для работы с сервером
+│   ├── __init__.py
+│   ├── courier_api.py    # Методы для работы с курьерами
+│   └── order_api.py      # Методы для работы с заказами
+│
 ├── data/
-│   ├── urls.py          # URL эндпоинтов API
-│   ├── courier_data.py  # Генераторы данных курьера
-│   └── order_data.py    # Генераторы данных заказа
+│   ├── __init__.py
+│   ├── urls.py           # URL эндпоинтов API
+│   ├── courier_data.py   # Генераторы данных курьера
+│   └── order_data.py     # Генераторы данных заказа
 │
 ├── tests/
+│   ├── __init__.py
 │   ├── test_create_courier.py      # Тесты создания курьера
 │   ├── test_login_courier.py       # Тесты авторизации
 │   ├── test_create_order.py        # Тесты создания заказа
 │   └── test_get_list_of_orders.py  # Тесты списка заказов
 │
-└── conftest.py          # Фикстуры Pytest
+└── conftest.py           # Фикстуры Pytest
 ⚙️ Установка и запуск
 1.	Клонировать репозиторий
 bash
