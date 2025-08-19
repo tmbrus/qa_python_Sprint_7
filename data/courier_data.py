@@ -43,8 +43,6 @@ class CourierData:
 
         except RequestException as e:
             allure.attach(f"Request Error: {str(e)}", name="Courier Registration Error")
-        except Exception as e:
-            allure.attach(f"Unexpected Error: {str(e)}", name="Courier Registration Error")
 
         return login_pass
 

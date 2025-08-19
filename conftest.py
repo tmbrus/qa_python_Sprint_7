@@ -1,7 +1,6 @@
 import pytest
 import allure
 import random
-import time
 from data.courier_data import CourierData
 from api.courier_api import CourierAPI
 
@@ -25,22 +24,22 @@ def registered_courier():
             if courier_id:
                 CourierAPI.delete_courier(courier_id)
 
+
 @pytest.fixture
 def registered_courier_with_id(registered_courier):
     """Фикстура возвращает курьера с его ID"""
     login, password, _ = registered_courier
 
     with allure.step("Получение ID курьера"):
-        for attempt in range(3):
-            response = CourierAPI.login_courier(login, password)
-            if response.status_code == 200:
-                courier_id = response.json().get("id")
-                if courier_id:
-                    yield (login, password, courier_id)
-                    return
-            time.sleep(1)
+        response = CourierAPI.login_courier(login, password)
 
-        pytest.fail("Не удалось получить ID курьера после 3 попыток")
+        if response.status_code == 200:
+            courier_id = response.json().get("id")
+            if courier_id:
+                yield (login, password, courier_id)
+                return
+
+        pytest.fail("Не удалось получить ID курьера")
 
 
 
